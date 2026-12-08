@@ -36,9 +36,5 @@ pub fn run(s: &mut Session) -> Result<i32, String> {
 
 pub fn json_array(tracked: &[Tracked]) -> String {
     let items: Vec<String> = tracked.iter().map(|t| t.interval.to_json(t.id)).collect();
-    if items.is_empty() {
-        "[\n]\n".to_string()
-    } else {
-        format!("[\n{}\n]\n", items.join(",\n"))
-    }
+    if items.is_empty() { "[\n]\n".to_string() } else { format!("[\n{}\n]\n", items.join(",\n")) }
 }

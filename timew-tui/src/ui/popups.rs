@@ -9,8 +9,7 @@ use ratatui::layout::{Position, Rect};
 use ratatui::style::{Color, Modifier, Style, Stylize};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{
-    Block, BorderType, Clear, List, ListItem, Padding, Paragraph, Scrollbar, ScrollbarOrientation,
-    ScrollbarState,
+    Block, BorderType, Clear, List, ListItem, Padding, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState,
 };
 
 use crate::app::App;
@@ -121,7 +120,10 @@ pub(crate) fn draw_confirm_delete(frame: &mut Frame, area: Rect, app: &App) {
         ]),
         Line::from(vec![label("Start"), Span::raw(local_datetime(iv.range.start))]),
         Line::from(vec![label("End"), Span::raw(end)]),
-        Line::from(vec![label("Duration"), Span::styled(format_hm(iv.range.total(now)), Style::new().fg(Color::Yellow).bold())]),
+        Line::from(vec![
+            label("Duration"),
+            Span::styled(format_hm(iv.range.total(now)), Style::new().fg(Color::Yellow).bold()),
+        ]),
     ];
     if let Some(span) = days {
         lines.push(Line::from(vec![label("Spans"), Span::raw(span)]));
@@ -151,9 +153,13 @@ pub(crate) fn draw_confirm_delete(frame: &mut Frame, area: Rect, app: &App) {
         .border_style(Style::new().fg(Color::Red))
         .title(" Delete ")
         .title_bottom(
-            Line::from(if previous.is_some() { " y delete · e delete + extend previous · n/Esc cancel " } else { " y delete · n/Esc cancel " })
-                .right_aligned()
-                .dim(),
+            Line::from(if previous.is_some() {
+                " y delete · e delete + extend previous · n/Esc cancel "
+            } else {
+                " y delete · n/Esc cancel "
+            })
+            .right_aligned()
+            .dim(),
         )
         .padding(Padding::new(PAD.left, PAD.right, PAD.top, 1));
     frame.render_widget(Clear, popup);
@@ -183,7 +189,8 @@ pub(crate) fn draw_start_form(frame: &mut Frame, area: Rect, app: &mut App) {
     }
     let form = &*form;
     let suggestion = form.suggestion(&app.all_tags);
-    let label = |s: &'static str| Span::styled(format!("{s:<w$}", w = LABEL_W as usize), Style::new().fg(ACCENT).bold());
+    let label =
+        |s: &'static str| Span::styled(format!("{s:<w$}", w = LABEL_W as usize), Style::new().fg(ACCENT).bold());
     let field = |i: usize| {
         let skip = if i == form.field { form.scroll } else { 0 };
         let text: String = form.fields[i].chars().skip(skip).take(visible).collect();
@@ -201,12 +208,19 @@ pub(crate) fn draw_start_form(frame: &mut Frame, area: Rect, app: &mut App) {
         Line::raw(""),
         Line::from([vec![label("Annotation")], field(1)].concat()),
         Line::raw(""),
-        Line::styled(if form.note.is_empty() { "The entry starts now." } else { form.note.as_str() }, Style::new().dim()),
+        Line::styled(
+            if form.note.is_empty() { "The entry starts now." } else { form.note.as_str() },
+            Style::new().dim(),
+        ),
         last,
     ];
-    let fields = [Rect::new(inner.x + LABEL_W, inner.y, field_w, 1), Rect::new(inner.x + LABEL_W, inner.y + 2, field_w, 1)];
+    let fields =
+        [Rect::new(inner.x + LABEL_W, inner.y, field_w, 1), Rect::new(inner.x + LABEL_W, inner.y + 2, field_w, 1)];
     let active = fields[form.field];
-    let cursor = Position::new((active.x + 1 + (form.cursor - form.scroll) as u16).min(active.right().saturating_sub(1)), active.y);
+    let cursor = Position::new(
+        (active.x + 1 + (form.cursor - form.scroll) as u16).min(active.right().saturating_sub(1)),
+        active.y,
+    );
     frame.render_widget(Clear, popup);
     frame.render_widget(Paragraph::new(lines).block(block), popup);
     if active.width > 0 {

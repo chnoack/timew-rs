@@ -320,7 +320,9 @@ fn extension_reports() {
     db.ok(&["track", "2025-03-03T08:00", "-", "2025-03-03T09:00", "foo"]);
     let out = db.ok(&["echo", ":all"]);
     assert!(out.contains("\ntemp.report.start: \n"), "{out}");
-    assert!(out.ends_with("\n\n[\n{\"id\":1,\"start\":\"20250303T070000Z\",\"end\":\"20250303T080000Z\",\"tags\":[\"foo\"]}\n]\n"));
+    assert!(out.ends_with(
+        "\n\n[\n{\"id\":1,\"start\":\"20250303T070000Z\",\"end\":\"20250303T080000Z\",\"tags\":[\"foo\"]}\n]\n"
+    ));
     assert_eq!(db.ok(&["report", "echo", "2025-03-04"]).lines().last(), Some("]"));
     assert!(db.ok(&["extensions"]).contains("echo.sh   Active"));
 }

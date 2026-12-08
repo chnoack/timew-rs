@@ -11,7 +11,7 @@
 //! `HH:MM-HH:MM`.
 
 use crate::datetime::{self, day_of_week, local, make_local, weekday_sunday0};
-use crate::range::{merge, subtract_all, Epoch, Range};
+use crate::range::{Epoch, Range, merge, subtract_all};
 use crate::rules::Rules;
 
 /// A configured holiday.
@@ -168,7 +168,14 @@ mod tests {
         rules.set("exclusions.monday", "<8:00 12:00-12:45 >17:30");
         // 2025-03-03 is a Monday.
         let r = all_exclusions(&rules, &Range::new(at(3, 0, 0), at(4, 0, 0))).unwrap();
-        assert_eq!(r, vec![Range::new(at(3, 0, 0), at(3, 8, 0)), Range::new(at(3, 12, 0), at(3, 12, 45)), Range::new(at(3, 17, 30), at(4, 0, 0))]);
+        assert_eq!(
+            r,
+            vec![
+                Range::new(at(3, 0, 0), at(3, 8, 0)),
+                Range::new(at(3, 12, 0), at(3, 12, 45)),
+                Range::new(at(3, 17, 30), at(4, 0, 0))
+            ]
+        );
         let none = all_exclusions(&rules, &Range::new(at(4, 0, 0), at(5, 0, 0))).unwrap();
         assert!(none.is_empty());
     }

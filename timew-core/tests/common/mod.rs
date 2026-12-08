@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use timew_core::database::Database;
 use timew_core::datetime::make_local;
-use timew_core::interval::{year_month_of, Interval};
+use timew_core::interval::{Interval, year_month_of};
 use timew_core::paths::Paths;
 use timew_core::range::{Epoch, Range};
 

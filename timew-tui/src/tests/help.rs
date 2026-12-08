@@ -22,7 +22,9 @@ fn question_mark_opens_the_key_legend() {
     assert_eq!(app.legend, Some(0));
     let screen = render_at(&mut app, 100, 66);
     println!("{screen}");
-    assert!(screen.contains(" Keys ") && screen.contains("Periods") && screen.contains("Hours: hours per tag and totals"));
+    assert!(
+        screen.contains(" Keys ") && screen.contains("Periods") && screen.contains("Hours: hours per tag and totals")
+    );
     // every line fits at this height: no scrolling
     press(&mut app, 'j');
     render_at(&mut app, 100, 66);
@@ -50,7 +52,12 @@ fn question_mark_opens_the_key_legend() {
 
     // a click anywhere closes it
     press(&mut app, '?');
-    app.on_mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 0, row: 0, modifiers: KeyModifiers::NONE });
+    app.on_mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: 0,
+        row: 0,
+        modifiers: KeyModifiers::NONE,
+    });
     assert!(app.legend.is_none());
     let _ = fs::remove_dir_all(&root);
 }
@@ -91,7 +98,12 @@ fn i_shows_version_license_and_project_page() {
     assert!(!render_at(&mut app, 140, 24).contains(" Info "));
     // a click closes it too
     press(&mut app, 'i');
-    app.on_mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 0, row: 0, modifiers: KeyModifiers::NONE });
+    app.on_mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: 0,
+        row: 0,
+        modifiers: KeyModifiers::NONE,
+    });
     assert!(!app.info);
     let _ = fs::remove_dir_all(&root);
 }

@@ -3,8 +3,8 @@
 
 use timew_core::database::Database;
 use timew_core::interval::Interval;
-use timew_core::{start_interval_at, this_minute};
 use timew_core::paths::Paths;
+use timew_core::{start_interval_at, this_minute};
 
 use crate::app::App;
 use crate::filter::{Filter, day_range};
@@ -29,7 +29,8 @@ impl App {
         let Some(t) = self.selected() else { return };
         let iv = &t.interval;
         if iv.is_open() {
-            self.notice = Some("The selected entry is still running; a new entry can only follow a finished one.".into());
+            self.notice =
+                Some("The selected entry is still running; a new entry can only follow a finished one.".into());
             self.notice_failed = true;
             return;
         }
@@ -38,7 +39,9 @@ impl App {
         // the next stored entry, also one hidden by a filter
         let next = Database::open(self.db_root.join("data"))
             .ok()
-            .and_then(|mut db| db.intervals().ok().map(|all| all.iter().map(|i| i.range.start).filter(|s| *s > start).min()))
+            .and_then(|mut db| {
+                db.intervals().ok().map(|all| all.iter().map(|i| i.range.start).filter(|s| *s > start).min())
+            })
             .flatten();
         if let Some(next) = next {
             end = end.min(next);
@@ -140,7 +143,11 @@ impl App {
                 self.last_edit = Some((interval, changes));
                 self.load();
                 self.select_interval(&extended);
-                let to = if extended.is_open() { "runs on".to_string() } else { format!("ends at {}", local_moment(extended.range.end)) };
+                let to = if extended.is_open() {
+                    "runs on".to_string()
+                } else {
+                    format!("ends at {}", local_moment(extended.range.end))
+                };
                 self.notice = Some(format!("Deleted; the previous entry now {to}. u undoes it."));
                 self.notice_failed = false;
             }
@@ -176,17 +183,22 @@ impl App {
             let today = day_range(jiff::Zoned::now().date());
             let last_end = Database::open(self.db_root.join("data"))
                 .ok()
-                .and_then(|mut db| db.intervals().ok().map(|all| {
-                    all.iter()
-                        .filter(|i| i.range.is_ended() && i.range.end > today.start && i.range.end <= now)
-                        .map(|i| i.range.end)
-                        .max()
-                }))
+                .and_then(|mut db| {
+                    db.intervals().ok().map(|all| {
+                        all.iter()
+                            .filter(|i| i.range.is_ended() && i.range.end > today.start && i.range.end <= now)
+                            .map(|i| i.range.end)
+                            .max()
+                    })
+                })
                 .flatten();
             match last_end {
                 Some(end) => (end, false, format!("The entry starts at {}, when the last one ended.", hm(end))),
                 None => {
-                    let nine = jiff::Zoned::now().date().at(9, 0, 0, 0).to_zoned(jiff::tz::TimeZone::system())
+                    let nine = jiff::Zoned::now()
+                        .date()
+                        .at(9, 0, 0, 0)
+                        .to_zoned(jiff::tz::TimeZone::system())
                         .map_or(today.start + 9 * 3600, |z| z.timestamp().as_second());
                     if nine <= now {
                         (nine, false, "No entry today yet: the entry starts at 09:00.".to_string())

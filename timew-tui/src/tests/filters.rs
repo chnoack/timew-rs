@@ -62,10 +62,7 @@ fn tag_picker_filters_by_tag() {
     let root = sample_db("tag-picker");
     let mut app = App::new(root.clone());
     press(&mut app, '4');
-    assert_eq!(
-        app.all_tags,
-        vec![("email".into(), 1), ("meetings".into(), 1), ("planning".into(), 1)]
-    );
+    assert_eq!(app.all_tags, vec![("email".into(), 1), ("meetings".into(), 1), ("planning".into(), 1)]);
 
     press(&mut app, '6');
     let screen = render(&mut app);
@@ -86,7 +83,7 @@ fn tag_picker_filters_by_tag() {
 
     // the tag filter combines with the range filter
     press(&mut app, '2');
-    assert!(render(&mut app).contains("No data found in the range") );
+    assert!(render(&mut app).contains("No data found in the range"));
     assert!(render(&mut app).contains("tagged with meetings"));
 
     // Backspace outside the picker does nothing
@@ -224,9 +221,19 @@ fn custom_range_button_opens_form() {
     assert!(app.range_input.is_some());
     render(&mut app);
     let to = app.range_fields[1];
-    app.on_mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: to.x + 1, row: to.y, modifiers: KeyModifiers::NONE });
+    app.on_mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: to.x + 1,
+        row: to.y,
+        modifiers: KeyModifiers::NONE,
+    });
     assert_eq!(app.range_input.as_ref().unwrap().field, 1);
-    app.on_mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 0, row: 0, modifiers: KeyModifiers::NONE });
+    app.on_mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: 0,
+        row: 0,
+        modifiers: KeyModifiers::NONE,
+    });
     assert!(app.range_input.is_none(), "click outside closes the form");
     let _ = fs::remove_dir_all(&root);
 }
@@ -360,7 +367,12 @@ fn shift_4_opens_list_of_last_five_years() {
     press(&mut app, '$');
     render(&mut app);
     let a = app.year_picker_area;
-    app.on_mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: a.x + 2, row: a.y + 2, modifiers: KeyModifiers::NONE });
+    app.on_mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: a.x + 2,
+        row: a.y + 2,
+        modifiers: KeyModifiers::NONE,
+    });
     assert_eq!(app.year, Some(this_year - 2));
     press(&mut app, '4');
     assert_eq!(app.year, None);

@@ -21,7 +21,7 @@ use crate::database::{Database, Tracked};
 use crate::exclusion;
 use crate::interval::Interval;
 use crate::paths::Paths;
-use crate::range::{subtract_all, Epoch, Range};
+use crate::range::{Epoch, Range, subtract_all};
 use crate::rules::Rules;
 use crate::text::quote_if_needed;
 

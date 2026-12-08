@@ -284,11 +284,8 @@ impl App {
     }
 
     pub(crate) fn open_picker(&mut self) {
-        let current = self
-            .tag
-            .as_ref()
-            .and_then(|t| self.all_tags.iter().position(|(name, _)| name == t))
-            .map_or(0, |i| i + 1);
+        let current =
+            self.tag.as_ref().and_then(|t| self.all_tags.iter().position(|(name, _)| name == t)).map_or(0, |i| i + 1);
         self.picker = Some(ListState::default().with_selected(Some(current)));
     }
 
@@ -369,7 +366,8 @@ impl App {
     pub(crate) fn open_year_picker(&mut self) {
         let this_year = jiff::Zoned::now().year();
         let years: Vec<i16> = (0..5).map(|i| this_year - i).collect();
-        let shown = jiff::Timestamp::from_second(self.range.start).unwrap().to_zoned(jiff::tz::TimeZone::system()).year();
+        let shown =
+            jiff::Timestamp::from_second(self.range.start).unwrap().to_zoned(jiff::tz::TimeZone::system()).year();
         let selected = years.iter().position(|y| *y == shown).unwrap_or(0);
         self.year_picker = Some(YearPicker { years, state: ListState::default().with_selected(Some(selected)) });
     }

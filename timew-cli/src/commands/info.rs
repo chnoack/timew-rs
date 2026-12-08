@@ -31,7 +31,10 @@ mod tests {
         assert!(t.contains(&format!("timew-cli {}", crate::VERSION)), "{t}");
         assert!(t.contains("License   MIT\n"), "{t}");
         assert!(t.contains("Copyright 2026, Christian Noack\n"), "{t}");
-        assert!(t.contains("          2015 - 2023, Thomas Lauf, Paul Beckingham, Federico Hernandez (Timewarrior)\n"), "{t}");
+        assert!(
+            t.contains("          2015 - 2023, Thomas Lauf, Paul Beckingham, Federico Hernandez (Timewarrior)\n"),
+            "{t}"
+        );
         assert!(t.contains("Project   https://github.com/chnoack/timew-rs\n"), "{t}");
     }
 }

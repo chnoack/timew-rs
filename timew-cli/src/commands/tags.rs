@@ -4,7 +4,7 @@
 use crate::color::Color;
 use crate::range::Range;
 use crate::session::Session;
-use crate::table::{terminal_width, Table};
+use crate::table::{Table, terminal_width};
 
 pub fn run(s: &mut Session) -> Result<i32, String> {
     let range = s.cli.range(Range::empty(), s.now)?;

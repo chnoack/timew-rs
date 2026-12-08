@@ -66,10 +66,7 @@ impl Interval {
     /// start, no end, no tags, no annotation. (Not to be confused with
     /// `Range::is_empty()`, which means "zero-width but has timestamps".)
     pub fn is_empty(&self) -> bool {
-        !self.range.is_started()
-            && !self.range.is_ended()
-            && self.tags.is_empty()
-            && self.annotation.is_none()
+        !self.range.is_started() && !self.range.is_ended() && self.tags.is_empty() && self.annotation.is_none()
     }
 
     pub fn has_tag(&self, tag: &str) -> bool {
@@ -198,7 +195,8 @@ impl Interval {
                 }
             }
         }
-        interval.annotation = obj.get("annotation").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).map(str::to_string);
+        interval.annotation =
+            obj.get("annotation").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).map(str::to_string);
         let id = obj.get("id").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
         Ok((interval, id))
     }
@@ -218,17 +216,19 @@ impl Interval {
         let mut idx = 1;
 
         if let Some(tok) = tokens.get(idx)
-            && is_iso_token(tok) {
-                interval.range.start = parse_iso(tok)?;
-                idx += 1;
+            && is_iso_token(tok)
+        {
+            interval.range.start = parse_iso(tok)?;
+            idx += 1;
 
-                if tokens.get(idx).map(|t| t.as_ref()) == Some("-")
-                    && let Some(end_tok) = tokens.get(idx + 1)
-                        && is_iso_token(end_tok) {
-                            interval.range.end = parse_iso(end_tok)?;
-                            idx += 2;
-                        }
+            if tokens.get(idx).map(|t| t.as_ref()) == Some("-")
+                && let Some(end_tok) = tokens.get(idx + 1)
+                && is_iso_token(end_tok)
+            {
+                interval.range.end = parse_iso(end_tok)?;
+                idx += 2;
             }
+        }
 
         if tokens.get(idx).map(|t| t.as_ref()) == Some("#") {
             idx += 1;
@@ -442,10 +442,8 @@ mod tests {
 
     #[test]
     fn serialize_closed_interval_with_simple_tag() {
-        let mut iv = Interval::new(Range::new(
-            parse_iso("20261002T110000Z").unwrap(),
-            parse_iso("20261002T133000Z").unwrap(),
-        ));
+        let mut iv =
+            Interval::new(Range::new(parse_iso("20261002T110000Z").unwrap(), parse_iso("20261002T133000Z").unwrap()));
         iv.add_tag("MISC");
         assert_eq!(iv.serialize(), "inc 20261002T110000Z - 20261002T133000Z # MISC");
     }
@@ -453,10 +451,8 @@ mod tests {
     #[test]
     fn serialize_quotes_tag_with_space() {
         // Captured from real data: `inc ... # "1:1 Josef"`
-        let mut iv = Interval::new(Range::new(
-            parse_iso("20261007T073000Z").unwrap(),
-            parse_iso("20261007T090000Z").unwrap(),
-        ));
+        let mut iv =
+            Interval::new(Range::new(parse_iso("20261007T073000Z").unwrap(), parse_iso("20261007T090000Z").unwrap()));
         iv.add_tag("1:1 Josef");
         assert_eq!(iv.serialize(), "inc 20261007T073000Z - 20261007T090000Z # \"1:1 Josef\"");
     }
@@ -466,10 +462,8 @@ mod tests {
         // Verified empirically: real `timew track ... "BAGE-DPP"` writes
         // `# "BAGE-DPP"` (hyphen is in the operator-char set), even though
         // some hand-written/imported data in the wild has it unquoted.
-        let mut iv = Interval::new(Range::new(
-            parse_iso("20261001T070000Z").unwrap(),
-            parse_iso("20261001T080000Z").unwrap(),
-        ));
+        let mut iv =
+            Interval::new(Range::new(parse_iso("20261001T070000Z").unwrap(), parse_iso("20261001T080000Z").unwrap()));
         iv.add_tag("BAGE-DPP");
         assert_eq!(iv.serialize(), "inc 20261001T070000Z - 20261001T080000Z # \"BAGE-DPP\"");
     }
@@ -478,10 +472,8 @@ mod tests {
     fn serialize_escapes_embedded_quote() {
         // Verified empirically against real timew: tag `a "quoted" tag` ->
         // `# "a \"quoted\" tag"`.
-        let mut iv = Interval::new(Range::new(
-            parse_iso("20261001T070000Z").unwrap(),
-            parse_iso("20261001T080000Z").unwrap(),
-        ));
+        let mut iv =
+            Interval::new(Range::new(parse_iso("20261001T070000Z").unwrap(), parse_iso("20261001T080000Z").unwrap()));
         iv.add_tag("a \"quoted\" tag");
         assert_eq!(iv.serialize(), "inc 20261001T070000Z - 20261001T080000Z # \"a \\\"quoted\\\" tag\"");
     }
@@ -494,10 +486,8 @@ mod tests {
 
     #[test]
     fn serialize_multiple_tags_sorted() {
-        let mut iv = Interval::new(Range::new(
-            parse_iso("20261001T070000Z").unwrap(),
-            parse_iso("20261001T080000Z").unwrap(),
-        ));
+        let mut iv =
+            Interval::new(Range::new(parse_iso("20261001T070000Z").unwrap(), parse_iso("20261001T080000Z").unwrap()));
         iv.add_tag("zeta");
         iv.add_tag("alpha");
         assert_eq!(iv.serialize(), "inc 20261001T070000Z - 20261001T080000Z # alpha zeta");
@@ -554,10 +544,8 @@ mod tests {
 
     #[test]
     fn serialize_then_parse_round_trip_matches_original() {
-        let mut iv = Interval::new(Range::new(
-            parse_iso("20261015T140000Z").unwrap(),
-            parse_iso("20261015T144500Z").unwrap(),
-        ));
+        let mut iv =
+            Interval::new(Range::new(parse_iso("20261015T140000Z").unwrap(), parse_iso("20261015T144500Z").unwrap()));
         iv.add_tag("BAG - EA - Microsoft Teams-");
         let line = iv.serialize();
         let parsed = Interval::parse(&line).unwrap().unwrap();
@@ -570,10 +558,8 @@ mod tests {
     fn json_matches_real_export_sample() {
         // Captured from: TIMEWARRIORDB=<sandbox> timew export ...
         // {"id":1,"start":"20261001T070000Z","end":"20261001T080000Z","tags":["a \"quoted\" tag"]}
-        let mut iv = Interval::new(Range::new(
-            parse_iso("20261001T070000Z").unwrap(),
-            parse_iso("20261001T080000Z").unwrap(),
-        ));
+        let mut iv =
+            Interval::new(Range::new(parse_iso("20261001T070000Z").unwrap(), parse_iso("20261001T080000Z").unwrap()));
         iv.add_tag("a \"quoted\" tag");
         assert_eq!(
             iv.to_json(1),

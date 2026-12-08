@@ -184,9 +184,15 @@ fn edit_changes_tags() {
     assert!(app.edit.is_none());
     assert_eq!(app.selected().unwrap().interval.tags, vec!["client a", "meetings", "planning"]);
     let data = today_file(&root);
-    assert!(data.contains(&format!("inc {} - {} # \"client a\" meetings planning", today_at(8, 0), today_at(10, 0))), "{data}");
+    assert!(
+        data.contains(&format!("inc {} - {} # \"client a\" meetings planning", today_at(8, 0), today_at(10, 0))),
+        "{data}"
+    );
     let tags_db = fs::read_to_string(root.join("data/tags.data")).unwrap();
-    assert!(tags_db.contains("\"client a\":{\"count\":1}") && tags_db.contains("\"planning\":{\"count\":2}"), "{tags_db}");
+    assert!(
+        tags_db.contains("\"client a\":{\"count\":1}") && tags_db.contains("\"planning\":{\"count\":2}"),
+        "{tags_db}"
+    );
 
     // remove all tags
     press(&mut app, 'e');
@@ -216,7 +222,14 @@ fn edit_changes_the_annotation() {
     let iv = &app.selected().unwrap().interval;
     assert_eq!(iv.annotation.as_deref(), Some("weekly sync, \"room 2\""));
     let data = today_file(&root);
-    assert!(data.contains(&format!("inc {} - {} # meetings # \"weekly sync, \\\"room 2\\\"\"", today_at(8, 0), today_at(10, 0))), "{data}");
+    assert!(
+        data.contains(&format!(
+            "inc {} - {} # meetings # \"weekly sync, \\\"room 2\\\"\"",
+            today_at(8, 0),
+            today_at(10, 0)
+        )),
+        "{data}"
+    );
     // the details panel shows it
     assert!(render_at(&mut app, 140, 24).contains("weekly sync"));
 

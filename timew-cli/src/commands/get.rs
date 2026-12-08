@@ -34,8 +34,7 @@ pub fn run(s: &mut Session) -> Result<i32, String> {
     Ok(0)
 }
 
-const DEPRECATED: &str =
-    "DOM reference '.tag.' is deprecated and will be removed in a future version of Timewarrior!\nUse reference '.tags.' instead.";
+const DEPRECATED: &str = "DOM reference '.tag.' is deprecated and will be removed in a future version of Timewarrior!\nUse reference '.tags.' instead.";
 
 fn resolve(s: &mut Session, range: &Range, tags: &[String], reference: &str) -> Result<Option<String>, String> {
     let Some(rest) = reference.strip_prefix("dom.") else { return Ok(None) };
@@ -89,7 +88,9 @@ fn resolve(s: &mut Session, range: &Range, tags: &[String], reference: &str) -> 
 fn field_of(interval: &Interval, id: u32, field: &str, now: i64, with_end: bool) -> Option<String> {
     match field {
         "start" => Some(format_local_iso(interval.range.start)),
-        "end" if with_end => Some(if interval.is_ended() { format_local_iso(interval.range.end) } else { String::new() }),
+        "end" if with_end => {
+            Some(if interval.is_ended() { format_local_iso(interval.range.end) } else { String::new() })
+        }
         "duration" => Some(format_iso(interval.range.total(now))),
         "json" => Some(interval.to_json(id)),
         _ => {

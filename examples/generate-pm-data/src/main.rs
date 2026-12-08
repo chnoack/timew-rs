@@ -340,10 +340,12 @@ fn run() -> Result<(), String> {
                     tags.extend(extra_tags(&mut tag_rng, topic, o.multi));
                     let mut names: Vec<&str> = tags.iter().map(|t| TOPICS[*t].0).collect();
                     names.sort();
-                    months
-                        .entry(s.strftime("%Y-%m").to_string())
-                        .or_default()
-                        .push(format!("inc {} - {} # {}", fmt(s), fmt(e), names.join(" ")));
+                    months.entry(s.strftime("%Y-%m").to_string()).or_default().push(format!(
+                        "inc {} - {} # {}",
+                        fmt(s),
+                        fmt(e),
+                        names.join(" ")
+                    ));
                     for t in &tags {
                         counts[*t] += 1;
                         minutes_per_topic[*t] += b - a;
@@ -367,7 +369,8 @@ fn run() -> Result<(), String> {
     }
     let mut by_name: Vec<usize> = (0..TOPICS.len()).collect();
     by_name.sort_by_key(|t| TOPICS[*t].0);
-    let body: Vec<String> = by_name.iter().map(|t| format!("  \"{}\":{{\"count\":{}}}", TOPICS[*t].0, counts[*t])).collect();
+    let body: Vec<String> =
+        by_name.iter().map(|t| format!("  \"{}\":{{\"count\":{}}}", TOPICS[*t].0, counts[*t])).collect();
     write(data.join("tags.data"), format!("{{\n{}\n}}\n", body.join(",\n")))?;
 
     let intervals: usize = months.values().map(Vec::len).sum();

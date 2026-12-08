@@ -5,8 +5,7 @@ use ratatui::layout::{Alignment, Constraint, Rect};
 use ratatui::style::{Color, Modifier, Style, Stylize};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{
-    Block, BorderType, Borders, Cell, Paragraph, Row, Scrollbar, ScrollbarOrientation,
-    ScrollbarState, Table,
+    Block, BorderType, Borders, Cell, Paragraph, Row, Scrollbar, ScrollbarOrientation, ScrollbarState, Table,
 };
 use timew_core::summary::{self, Summary};
 
@@ -139,10 +138,16 @@ pub(crate) fn draw_summary(frame: &mut Frame, area: Rect, app: &mut App) {
     let title = summary_title(app);
     // the view with the focus has a yellow border (like the edit form)
     let border = if app.table_has_focus() { Style::new().fg(FOCUS) } else { Style::new() };
-    let mut block = Block::new().borders(Borders::ALL).border_type(BorderType::Rounded).border_style(border).title(title).padding(PAD);
+    let mut block = Block::new()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
+        .border_style(border)
+        .title(title)
+        .padding(PAD);
     // the position in the list, on the bottom border
     if let Some(i) = app.table.selected().filter(|_| !app.summary.rows.is_empty()) {
-        block = block.title_bottom(Line::from(format!(" row {}/{} ", i + 1, app.summary.rows.len())).right_aligned().dim());
+        block =
+            block.title_bottom(Line::from(format!(" row {}/{} ", i + 1, app.summary.rows.len())).right_aligned().dim());
     }
 
     if let Some(err) = &app.error {

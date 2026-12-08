@@ -1,7 +1,7 @@
 //! `timew extensions`: list the installed extension reports.
 
 use crate::session::Session;
-use crate::table::{terminal_width, Table};
+use crate::table::{Table, terminal_width};
 
 pub fn run(s: &mut Session) -> Result<i32, String> {
     let mut table = Table::new(terminal_width(), s.color());

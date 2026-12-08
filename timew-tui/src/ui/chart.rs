@@ -165,7 +165,13 @@ fn figures(app: &App, shared: bool) -> Vec<Line<'static>> {
 /// (0..=1) in `strong`, then up to `strong_frac + light_frac` in `light`.
 /// The cell where the strong part ends shows it on a light background.
 /// Returns styled spans that are exactly `width` cells wide.
-pub(crate) fn stacked_bar(strong_frac: f64, light_frac: f64, width: usize, strong: Color, light: Color) -> Vec<Span<'static>> {
+pub(crate) fn stacked_bar(
+    strong_frac: f64,
+    light_frac: f64,
+    width: usize,
+    strong: Color,
+    light: Color,
+) -> Vec<Span<'static>> {
     const PARTS: [&str; 8] = [" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉"];
     let eighths = |f: f64| (f.clamp(0.0, 1.0) * width as f64 * 8.0).round() as usize;
     let s = eighths(strong_frac);
@@ -204,7 +210,8 @@ pub(crate) fn chart_fit(app: &App, totals: &[TagTotal], height: u16) -> (usize, 
     let limit = if app.wide { usize::MAX } else { CHART_MAX_BARS };
     let n = totals.len();
     let figures_h = figures_height(totals.iter().any(|t| t.shared > 0.0)) as usize;
-    let fits = |bars: usize, more: bool, total: bool| bars + usize::from(more) + figures_h * usize::from(total) <= avail;
+    let fits =
+        |bars: usize, more: bool, total: bool| bars + usize::from(more) + figures_h * usize::from(total) <= avail;
     if n <= limit && fits(n, false, true) {
         (n, true)
     } else if n > limit && fits(limit, true, true) {
@@ -239,8 +246,7 @@ pub(crate) fn draw_chart(frame: &mut Frame, area: Rect, app: &App) {
     let sum = app.summary.grand_total as f64;
     let name_w = totals.iter().take(shown).map(|t| t.tag.chars().count()).max().unwrap_or(0);
     let value_w = totals.iter().take(shown).map(|t| decimal_hours_f(t.share).len()).max().unwrap_or(4);
-    let shared_w =
-        totals.iter().take(shown).filter(|t| t.shared > 0.0).map(|t| decimal_hours_f(t.shared).len()).max();
+    let shared_w = totals.iter().take(shown).filter(|t| t.shared > 0.0).map(|t| decimal_hours_f(t.shared).len()).max();
     // "name  ███▒▒  12.50 h  +3.25 h   42 %":
     // name + 2, bar, 2 + value + " h", [2 + "+" + shared + " h"], 2 + pct(3) + " %"
     let shared_cols = shared_w.map_or(0, |w| 2 + 1 + w + 2);
@@ -257,8 +263,11 @@ pub(crate) fn draw_chart(frame: &mut Frame, area: Rect, app: &App) {
             let mut spans = vec![Span::styled(format!("{:<name_w$}  ", t.tag), Style::new().fg(strong))];
             spans.extend(stacked_bar(t.share / max, t.shared / max, bar_w, strong, light));
             // an `_tag` isn't part of the total: its hours in light gray
-            let value_style =
-                if is_uncounted_tag(&t.tag) { Style::new().fg(Color::Gray) } else { Style::new().fg(Color::Yellow).bold() };
+            let value_style = if is_uncounted_tag(&t.tag) {
+                Style::new().fg(Color::Gray)
+            } else {
+                Style::new().fg(Color::Yellow).bold()
+            };
             spans.push(Span::styled(format!("  {:>value_w$} h", decimal_hours_f(t.share)), value_style));
             if let Some(w) = shared_w {
                 let text = if t.shared > 0.0 {

@@ -197,8 +197,7 @@ fn json_escape_key(input: &str) -> String {
 /// the parser forgiving in the same ad-hoc way the C++ source's JSON walk
 /// is, while still rejecting a genuinely malformed file.
 fn parse_tags_json(contents: &str) -> Result<BTreeMap<String, u32>, String> {
-    let value: serde_json::Value =
-        serde_json::from_str(contents).map_err(|e| format!("Contents invalid: {e}"))?;
+    let value: serde_json::Value = serde_json::from_str(contents).map_err(|e| format!("Contents invalid: {e}"))?;
     let obj = value.as_object().ok_or_else(|| "Contents invalid.".to_string())?;
 
     let mut counts = BTreeMap::new();

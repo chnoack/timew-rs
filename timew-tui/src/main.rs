@@ -23,19 +23,19 @@ mod filter;
 mod format;
 mod forms;
 mod input;
-mod ui;
 #[cfg(test)]
 mod tests;
+mod ui;
 
-use std::{env, io};
 use std::path::PathBuf;
+use std::{env, io};
 
 use ratatui::DefaultTerminal;
-use ratatui::crossterm::{event, execute};
 use ratatui::crossterm::event::{
     DisableMouseCapture, EnableMouseCapture, Event, KeyEventKind, KeyboardEnhancementFlags,
     PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags,
 };
+use ratatui::crossterm::{event, execute};
 
 use crate::app::App;
 use crate::ui::draw;
@@ -103,7 +103,8 @@ fn main() -> std::process::ExitCode {
     let _ = execute!(io::stdout(), EnableMouseCapture);
     // lets terminals that support it report Shift+Enter (kitty keyboard protocol)
     let enhanced = ratatui::crossterm::terminal::supports_keyboard_enhancement().unwrap_or(false)
-        && execute!(io::stdout(), PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES)).is_ok();
+        && execute!(io::stdout(), PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES))
+            .is_ok();
     let result = run(&mut terminal, app);
     if enhanced {
         let _ = execute!(io::stdout(), PopKeyboardEnhancementFlags);

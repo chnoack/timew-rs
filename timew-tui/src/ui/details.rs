@@ -35,7 +35,8 @@ pub(crate) fn draw_details(frame: &mut Frame, area: Rect, app: &mut App) {
     } else {
         Span::raw(local_datetime(iv.range.end))
     };
-    let days = app.summary.rows.iter().filter(|r| r.source == app.summary.rows[app.table.selected().unwrap()].source).count();
+    let days =
+        app.summary.rows.iter().filter(|r| r.source == app.summary.rows[app.table.selected().unwrap()].source).count();
 
     let mut lines = vec![
         Line::from(vec![label("ID"), Span::raw(format!("@{}", t.id))]),
@@ -69,7 +70,11 @@ pub(crate) fn draw_details(frame: &mut Frame, area: Rect, app: &mut App) {
         // the running entry is framed in red until it is stopped
         .border_style(Style::new().fg(if iv.is_open() { Color::Red } else { ACCENT }))
         .title(if iv.is_open() { " Entry details · running " } else { " Entry details " })
-        .title_bottom(if app.wide { Line::raw("") } else { Line::from(" ↑↓ next/prev · Enter/Esc close ").right_aligned().dim() });
+        .title_bottom(if app.wide {
+            Line::raw("")
+        } else {
+            Line::from(" ↑↓ next/prev · Enter/Esc close ").right_aligned().dim()
+        });
     frame.render_widget(Clear, area);
     frame.render_widget(
         Paragraph::new(lines).wrap(ratatui::widgets::Wrap { trim: false }).block(block.padding(PAD)),
@@ -112,7 +117,8 @@ fn draw_edit(frame: &mut Frame, area: Rect, app: &mut App) {
             let rest = if i == form.field { suggestion.as_ref().map(|c| c.rest.as_str()) } else { None };
             return text_field(text, rest, tags_w as usize, i == form.field);
         }
-        let style = if form.field == i { Style::new().add_modifier(Modifier::REVERSED) } else { Style::new().underlined() };
+        let style =
+            if form.field == i { Style::new().add_modifier(Modifier::REVERSED) } else { Style::new().underlined() };
         vec![Span::styled(format!(" {:<w$}", form.fields[i], w = EDIT_FIELD_WIDTHS[i] as usize - 1), style)]
     };
     let now = jiff::Timestamp::now().as_second();
@@ -123,9 +129,13 @@ fn draw_edit(frame: &mut Frame, area: Rect, app: &mut App) {
     let last = match &form.error {
         Some(err) => Line::styled(err.clone(), Style::new().fg(Color::Red).bold()),
         None if suggestion.is_some() => Line::styled(suggestion_hint(suggestion.as_ref()), Style::new().dim()),
-        None if form.field == TAGS => Line::styled("separated by spaces, \"in quotes\" with spaces", Style::new().dim()),
+        None if form.field == TAGS => {
+            Line::styled("separated by spaces, \"in quotes\" with spaces", Style::new().dim())
+        }
         None if form.field == ANNOTATION => Line::styled("any text; empty removes the annotation", Style::new().dim()),
-        None if iv.is_open() && !new => Line::styled("YYYY-MM-DD  HH:MM · empty end: still tracking", Style::new().dim()),
+        None if iv.is_open() && !new => {
+            Line::styled("YYYY-MM-DD  HH:MM · empty end: still tracking", Style::new().dim())
+        }
         None => Line::styled("YYYY-MM-DD  HH:MM", Style::new().dim()),
     };
     let lines = vec![

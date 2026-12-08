@@ -11,31 +11,29 @@ mod keys;
 mod layout;
 mod tracking;
 
-use std::{env, fs};
 use std::path::PathBuf;
+use std::{env, fs};
 
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::{
-    KeyCode, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers, MouseButton, MouseEvent,
-    MouseEventKind,
+    KeyCode, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 use ratatui::layout::Position;
 use ratatui::style::{Color, Modifier, Style};
-use timew_core::summary;
 use timew_core::database::Database;
 use timew_core::datetime::expand_range_hint;
 use timew_core::paths::Paths;
 use timew_core::range::Range;
+use timew_core::summary;
 
 use crate::app::{App, Button};
 use crate::filter::{Filter, MONTH_NAMES, month_range, parse_range_input, year_range};
 use crate::format::{decimal_hours, format_hm, local_date, parse_hms, range_label, without_seconds};
 use crate::forms::{ANNOTATION, TAGS, parse_tags, tags_to_text};
-use crate::ui::{ACCENT, FOCUS, PAD, draw};
 use crate::ui::chart::{GRAY_COLORS, NO_TAG, TAG_COLORS, TagTotal, bar_colors, stacked_bar, tag_totals};
 use crate::ui::table::{GAP_COLOR, gap_after, week_parity};
-
+use crate::ui::{ACCENT, FOCUS, PAD, draw};
 
 /// A throwaway database with two intervals today and one yesterday.
 fn sample_db(name: &str) -> PathBuf {
@@ -148,7 +146,9 @@ fn yesterday_db(name: &str) -> PathBuf {
     fs::create_dir_all(root.join("data")).unwrap();
     let tz = jiff::tz::TimeZone::system();
     let y = jiff::Zoned::now().date().yesterday().unwrap();
-    let at = |h: i8| timew_core::interval::format_iso(y.at(h, 0, 0, 0).to_zoned(tz.clone()).unwrap().timestamp().as_second());
+    let at = |h: i8| {
+        timew_core::interval::format_iso(y.at(h, 0, 0, 0).to_zoned(tz.clone()).unwrap().timestamp().as_second())
+    };
     let file = root.join("data").join(format!("{:04}-{:02}.data", y.year(), y.month()));
     fs::write(file, format!("inc {} - {} # planning\n", at(8), at(12))).unwrap();
     root
@@ -157,7 +157,11 @@ fn yesterday_db(name: &str) -> PathBuf {
 fn all_lines(root: &std::path::Path) -> String {
     let mut names: Vec<_> = fs::read_dir(root.join("data")).unwrap().map(|e| e.unwrap().path()).collect();
     names.sort();
-    names.iter().filter(|p| p.extension().is_some_and(|e| e == "data") && !p.ends_with("tags.data")).map(|p| fs::read_to_string(p).unwrap()).collect()
+    names
+        .iter()
+        .filter(|p| p.extension().is_some_and(|e| e == "data") && !p.ends_with("tags.data"))
+        .map(|p| fs::read_to_string(p).unwrap())
+        .collect()
 }
 
 /// The color of the top-left corner of the panel titled `title`.
@@ -180,7 +184,12 @@ fn panel_border(app: &mut App, title: &str) -> Color {
 fn col_of(buf: &ratatui::buffer::Buffer, y: u16, text: &str) -> u16 {
     let chars: Vec<char> = text.chars().collect();
     (0..buf.area.width)
-        .find(|&x| chars.iter().enumerate().all(|(i, c)| x + (i as u16) < buf.area.width && buf[(x + i as u16, y)].symbol() == c.to_string()))
+        .find(|&x| {
+            chars
+                .iter()
+                .enumerate()
+                .all(|(i, c)| x + (i as u16) < buf.area.width && buf[(x + i as u16, y)].symbol() == c.to_string())
+        })
         .unwrap_or_else(|| panic!("'{text}' not on line {y}"))
 }
 

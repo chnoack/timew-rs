@@ -134,8 +134,7 @@ pub fn summarize(rules: &Rules, interval: &Interval, now: Epoch) -> String {
     if !interval.is_started() {
         return String::new();
     }
-    let tags: Vec<String> =
-        interval.tags.iter().map(|t| tag_color(rules, t).colorize(&quote_if_needed(t))).collect();
+    let tags: Vec<String> = interval.tags.iter().map(|t| tag_color(rules, t).colorize(&quote_if_needed(t))).collect();
     let tags = tags.join(" ");
     let start = format_local_iso(interval.range.start);
     let total = format!("{:>19}", format_hours(interval.range.total(now)));

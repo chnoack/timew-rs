@@ -58,7 +58,9 @@ fn system_time_zone() -> TimeZone {
     let found = match std::env::var("TZ") {
         Ok(tz) if !tz.is_empty() => {
             let name = tz.strip_prefix(':').unwrap_or(&tz);
-            let is_name = name.split('/').all(|part| !part.is_empty() && part != ".." && part.chars().all(|c| c.is_ascii_alphanumeric() || "_-+".contains(c)));
+            let is_name = name.split('/').all(|part| {
+                !part.is_empty() && part != ".." && part.chars().all(|c| c.is_ascii_alphanumeric() || "_-+".contains(c))
+            });
             if name.starts_with('/') {
                 load(name.rsplit_once("zoneinfo/").map_or(name, |(_, n)| n), Path::new(name))
             } else if is_name {
@@ -152,6 +154,7 @@ pub fn same_day(a: Epoch, b: Epoch) -> bool {
 }
 
 pub const DAY_NAMES: [&str; 7] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+#[rustfmt::skip]
 pub const MONTH_NAMES: [&str; 12] = [
     "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
     "november", "december",
@@ -189,15 +192,7 @@ pub fn day_of_week(name: &str) -> Option<usize> {
 /// `2025-03-01T08:00:00` in local time.
 pub fn format_local_iso(epoch: Epoch) -> String {
     let z = local(epoch);
-    format!(
-        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}",
-        z.year(),
-        z.month(),
-        z.day(),
-        z.hour(),
-        z.minute(),
-        z.second()
-    )
+    format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}", z.year(), z.month(), z.day(), z.hour(), z.minute(), z.second())
 }
 
 /// `2025-03-01` in local time.
@@ -259,10 +254,10 @@ fn parse(input: &str, now: Epoch) -> Option<(Epoch, Extent)> {
     }
     if input.bytes().all(|b| b.is_ascii_digit())
         && let Ok(e) = input.parse::<i64>()
-            && (EPOCH_MIN..EPOCH_MAX).contains(&e)
-        {
-            return Some((e, Extent::Point));
-        }
+        && (EPOCH_MIN..EPOCH_MAX).contains(&e)
+    {
+        return Some((e, Extent::Point));
+    }
     if let Some(fields) = Iso::parse(input) {
         if fields.valid() {
             return Some((fields.resolve(now), fields.extent()));
@@ -634,22 +629,15 @@ impl Iso {
             month = 1;
             day = self.julian;
         } else if year == 0 {
-            let today = if utc {
-                Timestamp::from_second(reference).unwrap().to_zoned(TimeZone::UTC)
-            } else {
-                local(reference)
-            };
+            let today =
+                if utc { Timestamp::from_second(reference).unwrap().to_zoned(TimeZone::UTC) } else { local(reference) };
             (year, month, day) = (today.year() as i64, today.month() as i64, today.day() as i64);
         } else if month == 0 {
             (month, day) = (1, 1);
         } else if day == 0 {
             day = 1;
         }
-        if utc {
-            make_utc(year, month, day, 0, 0, seconds)
-        } else {
-            make_local(year, month, day, 0, 0, seconds)
-        }
+        if utc { make_utc(year, month, day, 0, 0, seconds) } else { make_local(year, month, day, 0, 0, seconds) }
     }
 }
 
@@ -839,11 +827,7 @@ fn informal_time(input: &str) -> Option<i64> {
     if need_designator && !designator {
         return None;
     }
-    if hours < 24 && minutes < 60 && seconds < 60 {
-        Some(hours * 3600 + minutes * 60 + seconds)
-    } else {
-        None
-    }
+    if hours < 24 && minutes < 60 && seconds < 60 { Some(hours * 3600 + minutes * 60 + seconds) } else { None }
 }
 
 /// Month and day of Easter Sunday (Gregorian calendar).
@@ -887,10 +871,9 @@ pub fn expand_range_hint_at(hint: &str, now: Epoch) -> Option<Range> {
         "day" | "today" => Range::new(point("sod"), point("sond")),
         "yesterday" => Range::new(point("sopd"), point("sod")),
         "week" => Range::new(point("sow"), point("sonw")),
-        "lastweek" => Range::new(
-            make_local(y, m, d - monday_offset - 7, 0, 0, 0),
-            make_local(y, m, d - monday_offset, 0, 0, 0),
-        ),
+        "lastweek" => {
+            Range::new(make_local(y, m, d - monday_offset - 7, 0, 0, 0), make_local(y, m, d - monday_offset, 0, 0, 0))
+        }
         "fortnight" => Range::new(point("sopw"), point("sonw")),
         "month" => Range::new(point("som"), point("sonm")),
         "lastmonth" => Range::new(make_local(y, m - 1, 1, 0, 0, 0), make_local(y, m, 1, 0, 0, 0)),

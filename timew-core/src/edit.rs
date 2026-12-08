@@ -3,7 +3,7 @@
 //! database like the command line program does and save right away. Each
 //! returns the changes it made, which [`undo_change`] can revert.
 
-use crate::session::{flatten, Change, Session};
+use crate::session::{Change, Session, flatten};
 use crate::{database, datetime, interval, paths, range, rules, validate};
 
 /// Replace the stored interval `from` with `to`, the way `timew modify`
@@ -98,7 +98,11 @@ pub fn start_interval_at(
     if let Some(first) = later.first() {
         let when = datetime::format_local_iso(first.interval.range.start).replace('T', " ");
         let when = &when[..16];
-        let tags = if first.interval.tags.is_empty() { String::new() } else { format!(" ({})", first.interval.tags.join(", ")) };
+        let tags = if first.interval.tags.is_empty() {
+            String::new()
+        } else {
+            format!(" ({})", first.interval.tags.join(", "))
+        };
         let after = if start == now - now.rem_euclid(60) { "now" } else { "its start" };
         let what = match later.len() {
             1 => format!("an entry after {after}: {when}{tags}"),
@@ -166,7 +170,10 @@ pub fn previous_interval(
         .intervals()?
         .iter()
         .filter(|i| {
-            i.range.start < interval.range.start && i.range.is_ended() && i.range.end <= interval.range.start && *i != interval
+            i.range.start < interval.range.start
+                && i.range.is_ended()
+                && i.range.end <= interval.range.start
+                && *i != interval
         })
         .max_by_key(|i| i.range.start)
         .cloned())
@@ -228,7 +235,7 @@ fn open_session(paths: &paths::Paths, now: range::Epoch) -> Result<Session, Stri
 mod tests {
     use super::*;
     use crate::datetime::make_local;
-    use crate::interval::{format_iso, Interval};
+    use crate::interval::{Interval, format_iso};
     use crate::range::Range;
 
     #[test]
@@ -270,8 +277,7 @@ mod tests {
         };
 
         assert!(stop_interval(&paths).unwrap_err().contains("No entry is running"));
-        let (started, start_changes) =
-            start_interval(&paths, &["b".into(), "a".into()], Some("  first  ")).unwrap();
+        let (started, start_changes) = start_interval(&paths, &["b".into(), "a".into()], Some("  first  ")).unwrap();
         assert!(started.is_open());
         assert_eq!(started.range.start % 60, 0, "on the full minute");
         assert_eq!(started.tags, vec!["a", "b"]);
@@ -301,7 +307,6 @@ mod tests {
         assert!(stored().is_empty());
         let _ = std::fs::remove_dir_all(&root);
     }
-
 
     #[test]
     fn start_at_stops_the_running_entry_in_one_change() {
@@ -334,7 +339,8 @@ mod tests {
         std::fs::create_dir_all(root.join("data")).unwrap();
         let paths = paths::Paths { config_dir: root.clone(), db_dir: root.clone() };
         let soon = datetime::now() + 3 * 86400;
-        let line = |start: i64, tag: &str| format!("inc {} - {} # {tag}\n", format_iso(start), format_iso(start + 3600));
+        let line =
+            |start: i64, tag: &str| format!("inc {} - {} # {tag}\n", format_iso(start), format_iso(start + 3600));
         let file = |e: i64| {
             let (y, m) = crate::interval::year_month_of(e);
             root.join(format!("data/{y:04}-{m:02}.data"))
@@ -345,7 +351,6 @@ mod tests {
         assert_eq!(err, format!("A running entry would overlap an entry after now: {when} (planned)."));
         let _ = std::fs::remove_dir_all(&root);
     }
-
 
     #[test]
     fn delete_and_undo() {
@@ -364,7 +369,6 @@ mod tests {
         assert_eq!(std::fs::read_to_string(root.join("data/2025-03.data")).unwrap(), format!("{}\n", iv.serialize()));
         let _ = std::fs::remove_dir_all(&root);
     }
-
 
     #[test]
     fn modify_from_nothing_adds_an_entry() {
@@ -417,9 +421,11 @@ mod tests {
         let text = std::fs::read_to_string(&file).unwrap();
         assert_eq!(text, format!("{}\n{}\n", a.serialize(), extended.serialize()));
         undo_change(&paths, &changes).unwrap();
-        assert_eq!(std::fs::read_to_string(&file).unwrap(), format!("{}\n{}\n{}\n", a.serialize(), b.serialize(), c.serialize()));
+        assert_eq!(
+            std::fs::read_to_string(&file).unwrap(),
+            format!("{}\n{}\n{}\n", a.serialize(), b.serialize(), c.serialize())
+        );
         assert!(delete_extending_previous(&paths, &a).unwrap_err().contains("no entry before"));
         let _ = std::fs::remove_dir_all(&root);
     }
-
 }

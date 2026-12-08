@@ -4,7 +4,7 @@
 
 use crate::interval::Interval;
 use crate::range::Range;
-use crate::session::{flatten, Session};
+use crate::session::{Session, flatten};
 use crate::validate::auto_adjust;
 
 pub fn run(s: &mut Session) -> Result<i32, String> {
@@ -28,11 +28,8 @@ pub fn run(s: &mut Session) -> Result<i32, String> {
     if let Some(missing) = tags.iter().find(|t| !latest.has_tag(t)) {
         return Err(format!("The current interval does not have the '{missing}' tag."));
     }
-    let remaining: Vec<String> = if tags.is_empty() {
-        Vec::new()
-    } else {
-        latest.tags.iter().filter(|t| !tags.contains(t)).cloned().collect()
-    };
+    let remaining: Vec<String> =
+        if tags.is_empty() { Vec::new() } else { latest.tags.iter().filter(|t| !tags.contains(t)).cloned().collect() };
     let adjust = s.cli.has_hint("adjust");
 
     if remaining.is_empty() {

@@ -218,7 +218,8 @@ pub(crate) fn tag_completion(text: &str, cursor: usize, known: &[(String, usize)
     }
     let typed = prefix.chars().count();
     let exact = known.iter().any(|(tag, _)| tag == prefix);
-    let present: Vec<String> = parse_tags(&text[..start]).unwrap_or_default().iter().map(|t| t.to_lowercase()).collect();
+    let present: Vec<String> =
+        parse_tags(&text[..start]).unwrap_or_default().iter().map(|t| t.to_lowercase()).collect();
     let (tag, _) = known
         .iter()
         // inside a quote, a complete tag still gets its closing quote
@@ -277,7 +278,13 @@ impl EditForm {
     pub(crate) fn new(t: &Tracked) -> Self {
         let iv = &t.interval;
         let date = |e: i64| local_date(e);
-        let time = |e: i64| jiff::Timestamp::from_second(e).unwrap().to_zoned(jiff::tz::TimeZone::system()).strftime("%H:%M").to_string();
+        let time = |e: i64| {
+            jiff::Timestamp::from_second(e)
+                .unwrap()
+                .to_zoned(jiff::tz::TimeZone::system())
+                .strftime("%H:%M")
+                .to_string()
+        };
         let fields = [
             date(iv.range.start),
             time(iv.range.start),
@@ -302,7 +309,8 @@ impl EditForm {
     /// The form for a new entry from `start` to `end`, without tags or
     /// annotation; the cursor is in the tags field.
     pub(crate) fn new_entry(start: i64, end: i64) -> Self {
-        let mut form = EditForm::new(&Tracked { id: 0, interval: Interval::new(Range::new(start, end)), synthetic: false });
+        let mut form =
+            EditForm::new(&Tracked { id: 0, interval: Interval::new(Range::new(start, end)), synthetic: false });
         form.original = Interval::default();
         // nothing is stored yet: every field counts as changed
         form.initial = Default::default();
@@ -423,7 +431,8 @@ impl EditForm {
 fn parse_date_time(date: &str, time: &str, what: &str) -> Result<i64, String> {
     let d = jiff::civil::Date::strptime("%Y-%m-%d", date).map_err(|_| format!("{what} date: use YYYY-MM-DD."))?;
     let parts: Vec<&str> = time.split(':').collect();
-    let num = |s: &str, max: i64| s.parse::<i64>().ok().filter(|v| (0..=max).contains(v) && !s.is_empty() && s.len() <= 2);
+    let num =
+        |s: &str, max: i64| s.parse::<i64>().ok().filter(|v| (0..=max).contains(v) && !s.is_empty() && s.len() <= 2);
     let bad = || format!("{what} time: use HH:MM.");
     let (h, m, sec) = match parts.as_slice() {
         [h, m] => (num(h, 23).ok_or_else(bad)?, num(m, 59).ok_or_else(bad)?, 0),

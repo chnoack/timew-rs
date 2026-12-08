@@ -221,7 +221,8 @@ impl Database {
     fn datafile_index_for(&mut self, start: Epoch) -> usize {
         let (year, month) = crate::interval::year_month_of(start);
         let name = format!("{year:04}-{month:02}.data");
-        if let Some(idx) = self.files.iter().position(|f| f.path().file_name().and_then(|n| n.to_str()) == Some(&name)) {
+        if let Some(idx) = self.files.iter().position(|f| f.path().file_name().and_then(|n| n.to_str()) == Some(&name))
+        {
             return idx;
         }
         self.files.push(Datafile::new(self.data_dir.join(&name)));
@@ -277,7 +278,10 @@ mod tests {
     }
 
     fn iv(start: &str, end: &str, tag: &str) -> Interval {
-        let mut i = Interval::new(Range::new(parse_iso(start).unwrap(), if end.is_empty() { 0 } else { parse_iso(end).unwrap() }));
+        let mut i = Interval::new(Range::new(
+            parse_iso(start).unwrap(),
+            if end.is_empty() { 0 } else { parse_iso(end).unwrap() },
+        ));
         if !tag.is_empty() {
             i.add_tag(tag);
         }
@@ -369,7 +373,8 @@ mod tests {
         );
         let mut db = Database::open(&dir).unwrap();
         let range = Range::new(parse_iso("20261002T000000Z").unwrap(), parse_iso("20261004T000000Z").unwrap());
-        let got: Vec<String> = db.tracked_in_range(&range).unwrap().into_iter().map(|t| t.interval.tags[0].clone()).collect();
+        let got: Vec<String> =
+            db.tracked_in_range(&range).unwrap().into_iter().map(|t| t.interval.tags[0].clone()).collect();
         assert_eq!(got, vec!["b", "c"]);
         let _ = fs::remove_dir_all(&dir);
     }
@@ -436,5 +441,4 @@ mod tests {
         assert!(db.delete_interval(&ghost).unwrap_err().contains("Could not find the entry"));
         let _ = fs::remove_dir_all(&dir);
     }
-
 }

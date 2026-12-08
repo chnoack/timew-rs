@@ -67,13 +67,7 @@ pub(crate) fn draw_help(frame: &mut Frame, area: Rect, wide: bool, can_undo: boo
         // first, so that it is visible in a narrow window too
         items.push(("u", "undo"));
     }
-    items.extend([
-        ("↑↓", "move"),
-        ("1-4", "range"),
-        ("⇧1/⇧3/⇧4", "pick"),
-        ("5", "range"),
-        ("6", "tag"),
-    ]);
+    items.extend([("↑↓", "move"), ("1-4", "range"), ("⇧1/⇧3/⇧4", "pick"), ("5", "range"), ("6", "tag")]);
     if !wide {
         items.extend([("b", "chart"), ("Enter", "details")]);
     }

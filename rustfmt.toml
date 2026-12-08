@@ -1,0 +1,11 @@
+# Formatting for `cargo fmt` (stable options only).
+# The edition comes from each crate's Cargo.toml (2024).
+
+# Lines up to 120 columns: the code reads well on a wide screen, and
+# rustfmt's default of 100 breaks too many expressions.
+max_width = 120
+
+# Let short constructs (struct literals, calls, chains, if/else
+# expressions) use the full line width before they are split over
+# several lines.
+use_small_heuristics = "Max"

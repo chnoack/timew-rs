@@ -9,7 +9,7 @@
 //! (unless both have the same tags, in which case nothing changes).
 
 use crate::interval::Interval;
-use crate::session::{flatten, Session};
+use crate::session::{Session, flatten};
 
 /// Move `interval`'s start back to the end of the closest earlier
 /// interval.
@@ -87,7 +87,9 @@ pub fn auto_adjust(s: &mut Session, adjust: bool, interval: &Interval) -> Result
         return Ok(true);
     }
     if !adjust {
-        return Err("You cannot overlap intervals. Correct the start/end time, or specify the :adjust hint.".to_string());
+        return Err(
+            "You cannot overlap intervals. Correct the start/end time, or specify the :adjust hint.".to_string()
+        );
     }
 
     for overlap in overlaps {
@@ -113,7 +115,11 @@ pub fn auto_adjust(s: &mut Session, adjust: bool, interval: &Interval) -> Result
                 let mut after = overlap.clone();
                 before.range.end = interval.range.start;
                 after.range.start = interval.range.end;
-                if before.range.is_empty() { s.delete(&overlap)? } else { s.modify(&overlap, &before)? }
+                if before.range.is_empty() {
+                    s.delete(&overlap)?
+                } else {
+                    s.modify(&overlap, &before)?
+                }
                 if !after.range.is_empty() {
                     s.add(&after)?;
                 }

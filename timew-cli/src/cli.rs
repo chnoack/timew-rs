@@ -21,6 +21,7 @@ use crate::duration;
 use crate::range::{Epoch, Range};
 use crate::text::auto_complete;
 
+#[rustfmt::skip]
 pub const COMMANDS: &[&str] = &[
     "annotate", "cancel", "config", "continue", "delete", "diagnostics", "export", "extensions", "fill", "gaps",
     "get", "help", "--help", "-h", "import", "info", "join", "lengthen", "modify", "move", "report", "resize", "retag",
@@ -30,6 +31,7 @@ pub const COMMANDS: &[&str] = &[
 /// Reports that are built in but behave like extensions.
 pub const BUILTIN_REPORTS: &[&str] = &["day", "month", "summary", "week"];
 
+#[rustfmt::skip]
 pub const HINTS: &[&str] = &[
     ":adjust", ":all", ":annotations", ":no-annotations", ":blank", ":color", ":nocolor", ":csv", ":day", ":debug", ":fill",
     ":fortnight", ":holidays", ":no-holidays", ":ids", ":no-ids", ":lastmonth", ":lastquarter", ":lastweek",
@@ -48,7 +50,10 @@ pub enum Role {
     SubCommand,
     Hint,
     Id(u32),
-    Override { name: String, value: String },
+    Override {
+        name: String,
+        value: String,
+    },
     Date,
     Duration,
     Keyword,
@@ -158,12 +163,11 @@ impl Cli {
                 out.push(Arg { canonical: "help".to_string(), raw, role: Role::Command });
                 continue;
             }
-            if !have_command
-                && let Some(c) = canonical(&raw, COMMANDS) {
-                    have_command = true;
-                    out.push(Arg { raw, canonical: c, role: Role::Command });
-                    continue;
-                }
+            if !have_command && let Some(c) = canonical(&raw, COMMANDS) {
+                have_command = true;
+                out.push(Arg { raw, canonical: c, role: Role::Command });
+                continue;
+            }
             if raw.starts_with(':')
                 && let Some(h) = canonical(&raw, HINTS)
             {
@@ -189,14 +193,20 @@ impl Cli {
 
     /// The command or report name, if any.
     pub fn command(&self) -> Option<&str> {
-        self.args.iter().find(|a| a.role == Role::Command).or_else(|| self.args.iter().find(|a| a.role == Role::Report)).map(|a| a.canonical.as_str())
+        self.args
+            .iter()
+            .find(|a| a.role == Role::Command)
+            .or_else(|| self.args.iter().find(|a| a.role == Role::Report))
+            .map(|a| a.canonical.as_str())
     }
 
     /// Everything that is not the command, a hint or an override, as typed.
     pub fn words(&self) -> Vec<String> {
         self.args
             .iter()
-            .filter(|a| !matches!(a.role, Role::Command | Role::Report | Role::SubCommand | Role::Hint | Role::Override { .. }))
+            .filter(|a| {
+                !matches!(a.role, Role::Command | Role::Report | Role::SubCommand | Role::Hint | Role::Override { .. })
+            })
             .map(|a| a.raw.clone())
             .collect()
     }
@@ -206,7 +216,10 @@ impl Cli {
         self.args
             .iter()
             .filter(|a| {
-                !matches!(a.role, Role::Command | Role::Report | Role::SubCommand | Role::Hint | Role::Override { .. } | Role::Id(_))
+                !matches!(
+                    a.role,
+                    Role::Command | Role::Report | Role::SubCommand | Role::Hint | Role::Override { .. } | Role::Id(_)
+                )
             })
             .map(|a| a.raw.as_str())
             .collect::<Vec<_>>()
@@ -313,7 +326,9 @@ impl Cli {
                     if first_date.is_empty() {
                         first_date = a.raw.clone();
                     }
-                    dates.push(datetime::parse_point(&a.raw).ok_or_else(|| format!("'{}' is not a valid date.", a.raw))?);
+                    dates.push(
+                        datetime::parse_point(&a.raw).ok_or_else(|| format!("'{}' is not a valid date.", a.raw))?,
+                    );
                     shape.push(T::Date);
                     names.push("<date>".into());
                 }

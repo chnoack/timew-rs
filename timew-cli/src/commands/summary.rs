@@ -22,8 +22,8 @@
 use crate::color::Color;
 use crate::duration::format_hours;
 use crate::session::Session;
-use crate::summary::{build, Summary};
-use crate::table::{terminal_width, Table};
+use crate::summary::{Summary, build};
+use crate::table::{Table, terminal_width};
 
 pub fn run(s: &mut Session) -> Result<i32, String> {
     let default = super::default_report_range(s, "summary", "day");
@@ -44,7 +44,11 @@ pub fn run(s: &mut Session) -> Result<i32, String> {
         tags: s.cli.hint_or("tags", s.rules.get_bool("reports.summary.tags", true)),
         annotations: s.cli.hint_or("annotations", s.rules.get_bool("reports.summary.annotations", false)),
         color,
-        id_color: if color { Color::parse_or_none(s.rules.get("theme.colors.ids").unwrap_or("")) } else { Color::none() },
+        id_color: if color {
+            Color::parse_or_none(s.rules.get("theme.colors.ids").unwrap_or(""))
+        } else {
+            Color::none()
+        },
         width: terminal_width(),
     };
     let summary = build(&range, &tracked);
@@ -141,9 +145,9 @@ mod tests {
     use super::*;
     use crate::database::Tracked;
     use crate::datetime::make_local;
+    use crate::interval::Interval;
     use crate::range::{Epoch, Range};
     use crate::summary::build_at;
-    use crate::interval::Interval;
 
     fn tracked(id: u32, start: Epoch, end: Epoch, tags: &[&str], annotation: Option<&str>) -> Tracked {
         let mut interval = Interval::new(Range::new(start, end));

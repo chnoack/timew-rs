@@ -76,7 +76,11 @@ pub fn run(s: &mut Session, kind: &str) -> Result<i32, String> {
     let spacing = rules.get_int(&key("spacing"), 1)?;
     let color = s.color();
     let theme = |name: &str| {
-        if color { Color::parse_or_none(rules.get(&format!("theme.colors.{name}")).unwrap_or("")) } else { Color::none() }
+        if color {
+            Color::parse_or_none(rules.get(&format!("theme.colors.{name}")).unwrap_or(""))
+        } else {
+            Color::none()
+        }
     };
     let chart = Chart {
         now: s.now,
@@ -113,7 +117,8 @@ pub fn run(s: &mut Session, kind: &str) -> Result<i32, String> {
 /// (`theme.palette.color*`, or the built-in palette). The empty tag stands
 /// for intervals without tags.
 fn tag_colors(rules: &Rules, enabled: bool, tracked: &[Tracked]) -> BTreeMap<String, Color> {
-    let custom: Vec<Color> = rules.keys("theme.palette.color").iter().filter_map(|k| rules.get(k)).map(Color::parse_or_none).collect();
+    let custom: Vec<Color> =
+        rules.keys("theme.palette.color").iter().filter_map(|k| rules.get(k)).map(Color::parse_or_none).collect();
     let mut palette = if custom.is_empty() { Palette::new(enabled) } else { Palette::with_colors(custom, enabled) };
     let mut map = BTreeMap::new();
     map.insert(String::new(), palette.next_color());
@@ -164,7 +169,14 @@ impl Chart {
             + (if self.weekday { 4 } else { 0 })
     }
 
-    fn render(&self, range: &Range, tracked: &[Tracked], exclusions: &[Range], holidays: &[Epoch], holiday_text: &str) -> String {
+    fn render(
+        &self,
+        range: &Range,
+        tracked: &[Tracked],
+        exclusions: &[Range],
+        holidays: &[Epoch],
+        holiday_text: &str,
+    ) -> String {
         let (first_hour, last_hour) = if self.auto_hours { self.hour_range(range, tracked) } else { (0, 23) };
         let indent = " ".repeat(self.indent());
         let total_width = (last_hour - first_hour + 1) * self.cell_width;
@@ -216,7 +228,11 @@ impl Chart {
             }
             if self.week {
                 let show = previous.is_none_or(|p| datetime::iso_week(p) != datetime::iso_week(day));
-                out.push_str(&if show { left_justify(&format!("W{}", datetime::iso_week(day)), 3) } else { "   ".to_string() });
+                out.push_str(&if show {
+                    left_justify(&format!("W{}", datetime::iso_week(day)), 3)
+                } else {
+                    "   ".to_string()
+                });
                 out.push(' ');
             }
             if self.weekday {
@@ -322,7 +338,8 @@ impl Chart {
             for e in exclusions.iter().filter(|e| e.overlaps(&hour_range)) {
                 let part = e.intersect(&hour_range);
                 let minute = |t: Epoch| local(t).minute() as i64;
-                let end_minute = if part.end >= hour_range.end || minute(part.end) == 0 { 60 } else { minute(part.end) };
+                let end_minute =
+                    if part.end >= hour_range.end || minute(part.end) == 0 { 60 } else { minute(part.end) };
                 let start_block = quantize(minute(part.start), self.minutes_per_char) / self.minutes_per_char;
                 let end_block = quantize(end_minute, self.minutes_per_char) / self.minutes_per_char;
                 let width = (end_block - start_block).max(0) as usize;

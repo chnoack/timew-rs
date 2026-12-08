@@ -19,7 +19,12 @@ fn initialize_asks_once_then_creates_everything() {
     assert!(!paths.config_dir.exists() && !paths.db_dir.exists());
 
     let mut asked = Vec::new();
-    let new = paths.initialize(&mut |q| { asked.push(q.to_string()); true }).unwrap();
+    let new = paths
+        .initialize(&mut |q| {
+            asked.push(q.to_string());
+            true
+        })
+        .unwrap();
     assert!(new, "the database is new");
     assert_eq!(asked.len(), 1);
     assert!(asked[0].contains("Create new config") && asked[0].contains("Create new database"), "{}", asked[0]);

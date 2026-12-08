@@ -1,8 +1,8 @@
 //! `timew config [<name> [<value> | '']]`: show the configuration, set a
 //! value, or remove a setting. `timew show` shows the configuration.
 
-use crate::rules::{set_config_variable, unset_config_variable, Rules, Unset};
-use crate::session::{confirm, Session};
+use crate::rules::{Rules, Unset, set_config_variable, unset_config_variable};
+use crate::session::{Session, confirm};
 use crate::text::dequote;
 
 pub fn run(s: &mut Session) -> Result<i32, String> {

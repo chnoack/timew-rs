@@ -14,7 +14,10 @@ fn details_popup_follows_selection() {
     assert!(first.contains("@3"));
     let start = jiff::Zoned::now().date().yesterday().unwrap();
     assert!(first.contains(&start.strftime("%A").to_string()), "weekday shown");
-    assert!(first.contains(&format!("W{:02} {}", start.iso_week_date().week(), start.iso_week_date().year())), "week shown");
+    assert!(
+        first.contains(&format!("W{:02} {}", start.iso_week_date().week(), start.iso_week_date().year())),
+        "week shown"
+    );
 
     press(&mut app, 'j');
     let second = render(&mut app);
@@ -160,7 +163,9 @@ fn focused_view_has_a_yellow_border() {
         let mut terminal = Terminal::new(TestBackend::new(140, 24)).unwrap();
         terminal.draw(|f| draw(f, app)).unwrap();
         let buf = terminal.backend().buffer().clone();
-        let y = (0..buf.area.height).find(|&y| (0..20).any(|x| buf[(x, y)].symbol() == "S" && buf[(x + 1, y)].symbol() == "u")).unwrap();
+        let y = (0..buf.area.height)
+            .find(|&y| (0..20).any(|x| buf[(x, y)].symbol() == "S" && buf[(x + 1, y)].symbol() == "u"))
+            .unwrap();
         assert_eq!(buf[(0, y)].symbol(), "╭");
         buf[(0, y)].fg
     };
@@ -261,13 +266,16 @@ fn gaps_within_a_day_are_marked_with_a_line() {
             .unwrap()
     };
     // dashed, from the Tags column to the end of the Total column
-    let header_y = (0..buf.area.height).find(|&y| (0..60).map(|x| buf[(x, y)].symbol()).collect::<String>().contains("Wk  Date")).unwrap();
+    let header_y = (0..buf.area.height)
+        .find(|&y| (0..60).map(|x| buf[(x, y)].symbol()).collect::<String>().contains("Wk  Date"))
+        .unwrap();
     let from = col_of(&buf, header_y, "Tags");
     let to = col_of(&buf, header_y, "Total") + "Total".len() as u16;
-    let on = |x: u16, y: u16| buf[(x, y)].modifier.contains(Modifier::UNDERLINED) && buf[(x, y)].underline_color == GAP_COLOR;
-    let underlined = |y: u16| {
-        (3..from).all(|x| !on(x, y)) && (from..to).all(|x| on(x, y) == ((x - from) % 3 != 2)) && !on(to, y)
+    let on = |x: u16, y: u16| {
+        buf[(x, y)].modifier.contains(Modifier::UNDERLINED) && buf[(x, y)].underline_color == GAP_COLOR
     };
+    let underlined =
+        |y: u16| (3..from).all(|x| !on(x, y)) && (from..to).all(|x| on(x, y) == ((x - from) % 3 != 2)) && !on(to, y);
     assert!(underlined(row_y("a")) && underlined(row_y("d")));
     assert!(!buf[(10, row_y("b"))].modifier.contains(Modifier::UNDERLINED));
     assert!(!buf[(10, row_y("c"))].modifier.contains(Modifier::UNDERLINED));
@@ -283,11 +291,19 @@ fn gap_lines_follow_scrolling() {
     fs::create_dir_all(root.join("data")).unwrap();
     let tz = jiff::tz::TimeZone::system();
     let first = jiff::civil::date(2025, 3, 1);
-    let at = |d: jiff::civil::Date, h: i8| timew_core::interval::format_iso(d.at(h, 0, 0, 0).to_zoned(tz.clone()).unwrap().timestamp().as_second());
+    let at = |d: jiff::civil::Date, h: i8| {
+        timew_core::interval::format_iso(d.at(h, 0, 0, 0).to_zoned(tz.clone()).unwrap().timestamp().as_second())
+    };
     let mut content = String::new();
     for n in 0..30 {
         let d = first.checked_add(jiff::Span::new().days(n)).unwrap();
-        content.push_str(&format!("inc {} - {} # first\ninc {} - {} # second\n", at(d, 8), at(d, 9), at(d, 10), at(d, 11)));
+        content.push_str(&format!(
+            "inc {} - {} # first\ninc {} - {} # second\n",
+            at(d, 8),
+            at(d, 9),
+            at(d, 10),
+            at(d, 11)
+        ));
     }
     fs::write(root.join("data/2025-03.data"), content).unwrap();
     let mut app = App::new(root.clone());

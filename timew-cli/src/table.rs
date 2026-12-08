@@ -6,7 +6,9 @@
 //! color, they are drawn underlined instead.
 
 use crate::color::Color;
-use crate::text::{display_width, is_plain_ascii, left_justify, longest_line, longest_word, right_justify, strip_ansi, wrap_text};
+use crate::text::{
+    display_width, is_plain_ascii, left_justify, longest_line, longest_word, right_justify, strip_ansi, wrap_text,
+};
 
 pub struct Table {
     headers: Vec<String>,

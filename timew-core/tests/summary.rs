@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::{iv, mar3, TempDb};
+use common::{TempDb, iv, mar3};
 use timew_core::database::Database;
 use timew_core::datetime::make_local;
 use timew_core::range::Range;
@@ -32,7 +32,17 @@ fn rows_per_day_with_totals_from_the_stored_data() {
     let cells: Vec<(&str, &str, &str, &str, &str, &str, bool)> = s
         .rows
         .iter()
-        .map(|r| (r.date.as_deref().unwrap_or(""), r.id.as_str(), r.tags.as_str(), r.start.as_str(), r.end.as_str(), r.total.as_str(), r.counted))
+        .map(|r| {
+            (
+                r.date.as_deref().unwrap_or(""),
+                r.id.as_str(),
+                r.tags.as_str(),
+                r.start.as_str(),
+                r.end.as_str(),
+                r.total.as_str(),
+                r.counted,
+            )
+        })
         .collect();
     assert_eq!(
         cells,

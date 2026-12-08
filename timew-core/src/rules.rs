@@ -79,10 +79,7 @@ pub struct Rules {
 
 impl Default for Rules {
     fn default() -> Self {
-        Rules {
-            settings: DEFAULTS.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
-            file: PathBuf::new(),
-        }
+        Rules { settings: DEFAULTS.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), file: PathBuf::new() }
     }
 }
 
@@ -298,7 +295,11 @@ pub enum Unset {
 }
 
 /// Remove the `name = ...` line from the configuration file.
-pub fn unset_config_variable(rules: &Rules, name: &str, confirm: &mut dyn FnMut(&str) -> bool) -> Result<Unset, String> {
+pub fn unset_config_variable(
+    rules: &Rules,
+    name: &str,
+    confirm: &mut dyn FnMut(&str) -> bool,
+) -> Result<Unset, String> {
     let mut lines = read_lines(rules.file());
     let Some(i) = find_setting(&lines, name) else {
         return Ok(Unset::NotFound);

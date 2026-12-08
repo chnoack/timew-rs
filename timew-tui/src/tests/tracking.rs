@@ -27,7 +27,8 @@ fn s_starts_an_entry_and_shows_it() {
     assert!(iv.is_open(), "the new entry is selected");
     assert_eq!(iv.tags, vec!["deep work", "focus"]);
     assert_eq!(iv.annotation.as_deref(), Some("writing"));
-    let line = format!("inc {} # \"deep work\" focus # \"writing\"\n", timew_core::interval::format_iso(iv.range.start));
+    let line =
+        format!("inc {} # \"deep work\" focus # \"writing\"\n", timew_core::interval::format_iso(iv.range.start));
     assert!(all_lines(&root).contains(&line), "{}", all_lines(&root));
     let screen = render_at(&mut app, 140, 24);
     assert!(screen.contains("Entry details · running") && screen.contains("Started"), "{screen}");
@@ -65,11 +66,15 @@ fn s_stops_the_running_entry_and_keeps_the_view() {
     assert!(render_at(&mut app, 140, 24).contains("Stopped after"));
     assert!(footer(&mut app).starts_with(" ? help  s start "));
     assert_ne!(panel_border(&mut app, "Entry details"), Color::Red);
-    assert!(!all_lines(&root).contains(&format!("inc {} # work\n", timew_core::interval::format_iso(started.range.start))));
+    assert!(
+        !all_lines(&root).contains(&format!("inc {} # work\n", timew_core::interval::format_iso(started.range.start)))
+    );
 
     // u undoes the stop: running again
     press(&mut app, 'u');
-    assert!(all_lines(&root).contains(&format!("inc {} # work\n", timew_core::interval::format_iso(started.range.start))));
+    assert!(
+        all_lines(&root).contains(&format!("inc {} # work\n", timew_core::interval::format_iso(started.range.start)))
+    );
     assert!(footer(&mut app).starts_with(" ? help  s stop "));
     let _ = fs::remove_dir_all(&root);
 }
@@ -111,7 +116,12 @@ fn d_deletes_the_selected_entry_after_asking() {
     press(&mut app, 'd');
     key(&mut app, KeyCode::Enter);
     press(&mut app, 'x');
-    app.on_mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 1, row: 1, modifiers: KeyModifiers::NONE });
+    app.on_mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: 1,
+        row: 1,
+        modifiers: KeyModifiers::NONE,
+    });
     assert!(app.confirm_delete.is_some());
     assert_eq!(today_file(&root), before);
     press(&mut app, 'y');
@@ -158,7 +168,10 @@ fn e_in_the_delete_dialog_extends_the_previous_entry() {
     assert!(!data.contains("email"));
     assert!(data.contains(&format!("inc {} - {} # meetings", today_at(8, 0), today_at(11, 0))), "{data}");
     let iv = app.selected().unwrap().interval.clone();
-    assert_eq!((iv.tags.clone(), iv.range.end), (vec!["meetings".to_string()], timew_core::interval::parse_iso(&today_at(11, 0)).unwrap()));
+    assert_eq!(
+        (iv.tags.clone(), iv.range.end),
+        (vec!["meetings".to_string()], timew_core::interval::parse_iso(&today_at(11, 0)).unwrap())
+    );
     assert!(render_at(&mut app, 140, 24).contains("Deleted; the previous entry now ends at"));
     press(&mut app, 'u');
     assert_eq!(today_file(&root), before, "u restores both entries");
@@ -216,7 +229,13 @@ fn shift_s_starts_after_the_last_entry_of_today() {
     let mut app = App::new(root.clone());
     app.config_dir = root.clone();
     let now = timew_core::this_minute();
-    let nine = jiff::Zoned::now().date().at(9, 0, 0, 0).to_zoned(jiff::tz::TimeZone::system()).unwrap().timestamp().as_second();
+    let nine = jiff::Zoned::now()
+        .date()
+        .at(9, 0, 0, 0)
+        .to_zoned(jiff::tz::TimeZone::system())
+        .unwrap()
+        .timestamp()
+        .as_second();
 
     // nothing today yet: 9:00 (or now, before 9:00)
     press(&mut app, 'S');

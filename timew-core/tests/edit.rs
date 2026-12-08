@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{iv, mar3, TempDb};
+use common::{TempDb, iv, mar3};
 use timew_core::datetime::{add_days, local, make_local, now};
 use timew_core::interval::Interval;
 use timew_core::range::Range;
@@ -45,10 +45,7 @@ fn adjust_shortens_and_deletes_the_overlapped_entries_and_undo_restores_them() {
     let new = iv(mar3(10, 0), mar3(13, 0), &["new"]);
     let (overlapping, changes) = modify_interval(&db.paths, &Interval::default(), &new, true).unwrap();
     assert_eq!(overlapping, 3);
-    assert_eq!(
-        oldest_first(&db),
-        vec![iv(mar3(8, 0), mar3(10, 0), &["a"]), new, iv(mar3(13, 0), mar3(14, 0), &["c"])]
-    );
+    assert_eq!(oldest_first(&db), vec![iv(mar3(8, 0), mar3(10, 0), &["a"]), new, iv(mar3(13, 0), mar3(14, 0), &["c"])]);
 
     undo_change(&db.paths, &changes).unwrap();
     assert_eq!(db.read("2025-03.data").unwrap(), before);
@@ -62,10 +59,7 @@ fn adjust_splits_an_entry_around_one_inside_it_and_undo_joins_it_again() {
 
     let new = iv(mar3(9, 0), mar3(10, 0), &["new"]);
     let (_, changes) = modify_interval(&db.paths, &Interval::default(), &new, true).unwrap();
-    assert_eq!(
-        oldest_first(&db),
-        vec![iv(mar3(8, 0), mar3(9, 0), &["a"]), new, iv(mar3(10, 0), mar3(12, 0), &["a"])]
-    );
+    assert_eq!(oldest_first(&db), vec![iv(mar3(8, 0), mar3(9, 0), &["a"]), new, iv(mar3(10, 0), mar3(12, 0), &["a"])]);
 
     undo_change(&db.paths, &changes).unwrap();
     assert_eq!(db.stored(), vec![a]);
@@ -155,11 +149,7 @@ fn stopping_a_running_entry_cuts_out_the_configured_exclusions() {
     let lunch = noon_to_one(2);
     assert_eq!(
         oldest_first(&db),
-        vec![
-            iv(ten_oclock(2), lunch.start, &["first"]),
-            iv(lunch.end, ten_oclock(1), &["first"]),
-            second.clone(),
-        ],
+        vec![iv(ten_oclock(2), lunch.start, &["first"]), iv(lunch.end, ten_oclock(1), &["first"]), second.clone(),],
         "the first one is stored in two pieces, without its lunch break"
     );
 

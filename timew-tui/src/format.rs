@@ -23,7 +23,8 @@ pub(crate) fn without_seconds(s: &str) -> String {
 /// Seconds of an `H:MM:SS` duration string (None for anything else).
 pub(crate) fn parse_hms(s: &str) -> Option<i64> {
     let mut parts = s.split(':');
-    let (h, m, sec) = (parts.next()?.parse::<i64>().ok()?, parts.next()?.parse::<i64>().ok()?, parts.next()?.parse::<i64>().ok()?);
+    let (h, m, sec) =
+        (parts.next()?.parse::<i64>().ok()?, parts.next()?.parse::<i64>().ok()?, parts.next()?.parse::<i64>().ok()?);
     parts.next().is_none().then_some(h * 3600 + m * 60 + sec)
 }
 

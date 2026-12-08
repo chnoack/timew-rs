@@ -4,7 +4,7 @@
 
 use crate::interval::Interval;
 use crate::range::Range;
-use crate::session::{flatten, Session};
+use crate::session::{Session, flatten};
 use crate::validate::{auto_adjust, fill};
 
 pub fn run(s: &mut Session) -> Result<i32, String> {

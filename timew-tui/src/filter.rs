@@ -111,6 +111,7 @@ pub(crate) struct MonthPicker {
     pub(crate) state: ListState,
 }
 
+#[rustfmt::skip]
 pub(crate) const MONTH_NAMES: [&str; 12] = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",

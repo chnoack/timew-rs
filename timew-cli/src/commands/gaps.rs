@@ -5,9 +5,9 @@
 use crate::color::Color;
 use crate::datetime::{self, add_days, start_of_day};
 use crate::duration::format_hours;
-use crate::range::{subtract_all, Range};
+use crate::range::{Range, subtract_all};
 use crate::session::Session;
-use crate::table::{terminal_width, Table};
+use crate::table::{Table, terminal_width};
 
 pub fn run(s: &mut Session) -> Result<i32, String> {
     let default = super::default_report_range(s, "gaps", "day");
@@ -26,7 +26,15 @@ pub fn run(s: &mut Session) -> Result<i32, String> {
     }
 
     let mut table = Table::new(terminal_width(), s.color());
-    for (name, left) in [("Wk", true), ("Date", true), ("Day", true), ("Start", false), ("End", false), ("Time", false), ("Total", false)] {
+    for (name, left) in [
+        ("Wk", true),
+        ("Date", true),
+        ("Day", true),
+        ("Start", false),
+        ("End", false),
+        ("Time", false),
+        ("Total", false),
+    ] {
         table.add_column(name, left);
     }
     let mut grand_total = 0;

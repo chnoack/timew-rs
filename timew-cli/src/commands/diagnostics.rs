@@ -33,12 +33,14 @@ fn describe(path: &Path) -> String {
 }
 
 pub fn run(s: &mut Session) -> Result<i32, String> {
-    let mut out = format!("\ntimew-cli {}\n       Platform: {} {}\n\n", crate::VERSION, std::env::consts::OS, std::env::consts::ARCH);
+    let mut out = format!(
+        "\ntimew-cli {}\n       Platform: {} {}\n\n",
+        crate::VERSION,
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    );
     out.push_str("Configuration\n");
-    out.push_str(&format!(
-        "  TIMEWARRIORDB: {}\n",
-        std::env::var("TIMEWARRIORDB").unwrap_or_else(|_| "-".to_string())
-    ));
+    out.push_str(&format!("  TIMEWARRIORDB: {}\n", std::env::var("TIMEWARRIORDB").unwrap_or_else(|_| "-".to_string())));
     out.push_str(&format!("            Cfg: {}\n", describe(&s.paths.config_file())));
     out.push_str(&format!("       Database: {}\n", describe(&s.paths.db_dir)));
     for name in s.db.file_names() {
@@ -49,10 +51,7 @@ pub fn run(s: &mut Session) -> Result<i32, String> {
     } else if let Ok(editor) = std::env::var("EDITOR") {
         out.push_str(&format!("        $EDITOR: {editor}\n"));
     }
-    out.push_str(&format!(
-        "    Color theme: {}\n",
-        s.rules.get("theme.description").unwrap_or("Default theme")
-    ));
+    out.push_str(&format!("    Color theme: {}\n", s.rules.get("theme.description").unwrap_or("Default theme")));
     if s.color() {
         let mut palette = Palette::new(true);
         out.push_str("                ");

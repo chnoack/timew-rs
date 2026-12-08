@@ -104,15 +104,13 @@ pub(crate) fn draw(frame: &mut Frame, app: &mut App) {
     if app.wide && has_selection {
         // wide: table at its natural width; on the right the details, the
         // chart below them, and a message (if any) at the bottom
-        let [table, side] = Layout::horizontal([Constraint::Length(table_w), Constraint::Min(DETAILS_MIN_WIDTH)]).areas(body);
+        let [table, side] =
+            Layout::horizontal([Constraint::Length(table_w), Constraint::Min(DETAILS_MIN_WIDTH)]).areas(body);
         draw_summary(frame, table, app);
         let messages_h = if app.notice.is_some() { messages_height(app, side.width) } else { 0 };
-        let [details, chart, messages] = Layout::vertical([
-            Constraint::Length(DETAILS_HEIGHT),
-            Constraint::Min(0),
-            Constraint::Length(messages_h),
-        ])
-        .areas(side);
+        let [details, chart, messages] =
+            Layout::vertical([Constraint::Length(DETAILS_HEIGHT), Constraint::Min(0), Constraint::Length(messages_h)])
+                .areas(side);
         draw_details(frame, details, app);
         if app.notice.is_some() {
             draw_messages(frame, messages, app);

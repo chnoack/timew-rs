@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::{iv, mar3, TempDb};
+use common::{TempDb, iv, mar3};
 use timew_core::database::Database;
 use timew_core::datetime::make_local;
 use timew_core::range::Range;
@@ -40,7 +40,8 @@ fn ids_count_from_the_newest_across_files() {
     db.store(&[&a, &c, &b]); // c before b in the file: read sorted anyway
 
     let mut d = Database::open(db.paths.data_dir()).unwrap();
-    let ids: Vec<(u32, String)> = d.all_tracked().unwrap().into_iter().map(|t| (t.id, t.interval.tags.join(""))).collect();
+    let ids: Vec<(u32, String)> =
+        d.all_tracked().unwrap().into_iter().map(|t| (t.id, t.interval.tags.join(""))).collect();
     assert_eq!(ids, vec![(1, "c".into()), (2, "b".into()), (3, "a".into())]);
 
     let found = d.tracked_by_ids(&[2, 9]).unwrap();

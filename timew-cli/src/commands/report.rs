@@ -36,8 +36,12 @@ pub fn run(s: &mut Session) -> Result<i32, String> {
     let default = super::default_report_range(s, &stem, "all");
     let (range, tracked) = super::select_for_report(s, default)?;
     let tags = s.cli.tags();
-    s.rules.set("temp.report.start", &if range.is_started() { crate::interval::format_iso(range.start) } else { String::new() });
-    s.rules.set("temp.report.end", &if range.is_ended() { crate::interval::format_iso(range.end) } else { String::new() });
+    s.rules.set(
+        "temp.report.start",
+        &if range.is_started() { crate::interval::format_iso(range.start) } else { String::new() },
+    );
+    s.rules
+        .set("temp.report.end", &if range.is_ended() { crate::interval::format_iso(range.end) } else { String::new() });
     s.rules.set("temp.report.tags", &join_quoted(",", &tags));
     s.rules.set("temp.version", crate::VERSION);
 

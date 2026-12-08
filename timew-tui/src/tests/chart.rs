@@ -160,11 +160,20 @@ fn tag_totals_split_time_evenly() {
     fs::create_dir_all(root.join("data")).unwrap();
     let tz = jiff::tz::TimeZone::system();
     let today = jiff::Zoned::now().date();
-    let at = |h: i8| timew_core::interval::format_iso(today.at(h, 0, 0, 0).to_zoned(tz.clone()).unwrap().timestamp().as_second());
+    let at = |h: i8| {
+        timew_core::interval::format_iso(today.at(h, 0, 0, 0).to_zoned(tz.clone()).unwrap().timestamp().as_second())
+    };
     // 8-10 "a b", 10-11 untagged, 11-14 "a b c", 14-15 "c"
     let lines = format!(
         "inc {} - {} # a b\ninc {} - {}\ninc {} - {} # a b c\ninc {} - {} # c\n",
-        at(8), at(10), at(10), at(11), at(11), at(14), at(14), at(15)
+        at(8),
+        at(10),
+        at(10),
+        at(11),
+        at(11),
+        at(14),
+        at(14),
+        at(15)
     );
     fs::write(root.join("data").join(format!("{:04}-{:02}.data", today.year(), today.month())), lines).unwrap();
     let mut app = App::new(root.clone());
@@ -288,7 +297,13 @@ fn figures_below_the_bars_in_order() {
     fs::create_dir_all(root.join("data")).unwrap();
     let today = jiff::Zoned::now().date();
     // a shared entry, so the legend is shown
-    let lines = format!("inc {} - {} # email meetings\ninc {} - {} # email\n", today_at(8, 0), today_at(9, 0), today_at(9, 0), today_at(10, 0));
+    let lines = format!(
+        "inc {} - {} # email meetings\ninc {} - {} # email\n",
+        today_at(8, 0),
+        today_at(9, 0),
+        today_at(9, 0),
+        today_at(10, 0)
+    );
     fs::write(root.join("data").join(format!("{:04}-{:02}.data", today.year(), today.month())), lines).unwrap();
     let mut app = App::new(root.clone());
     press(&mut app, '1');
